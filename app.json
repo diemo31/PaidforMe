@@ -1,0 +1,82 @@
+{
+  "expo": {
+    "name": "Paid for me",
+    "slug": "paid-for-me",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "icon": "./assets/logo.png",
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#4a6dad"
+    },
+    "scheme": "pagosfamiliares",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.paidforme.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Paid for me necesita acceso a la cámara para escanear QRs de pago y documentos.",
+        "NSContactsUsageDescription": "Paid for me accede a tus contactos para que puedas enviar solicitudes de pago fácilmente.",
+        "NSFaceIDUsageDescription": "Paid for me utiliza FaceID para asegurar tus transacciones.",
+        "LSApplicationQueriesSchemes": [
+          "mpago", "modo", "cuentadni", "bnaplus", "uala", "personalpay",
+          "lemoncash", "brubank", "santander", "galicia", "bbva", "macro",
+          "icbc", "hsbc", "patagonia", "belo", "whatsapp"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.paidforme.app",
+      "permissions": [
+        "CAMERA",
+        "READ_CONTACTS",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "POST_NOTIFICATIONS",
+        "QUERY_ALL_PACKAGES"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#4a6dad",
+        "foregroundImage": "./assets/logo_adaptive.png"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "./plugins/withAndroidQueries",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo.png",
+          "imageWidth": 240,
+          "resizeMode": "contain",
+          "backgroundColor": "#4a6dad"
+        }
+      ],
+      ["expo-camera", { "cameraPermission": "Permitir que Paid for me use la cámara" }],
+      ["expo-contacts", { "contactsPermission": "Permitir acceso a tus contactos para pagos" }],
+      "expo-local-authentication",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraManifestAttributes": {
+              "xmlns:tools": "http://schemas.android.com/tools"
+            }
+          }
+        }
+      ],
+      "expo-font",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ebf32640-6e9a-4008-9fec-5c77f6e9067a"
+      }
+    }
+  }
+}

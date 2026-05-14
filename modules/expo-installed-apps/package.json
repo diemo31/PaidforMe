@@ -1,0 +1,9 @@
+{
+  "name": "expo-installed-apps",
+  "version": "1.0.0",
+  "description": "Native module to detect installed apps on Android by package name",
+  "main": "index.js",
+  "peerDependencies": {
+    "expo-modules-core": "*"
+  }
+}
