@@ -1,7 +1,7 @@
 import * as Contacts from 'expo-contacts';
 import { Camera } from 'expo-camera';
 import * as Notifications from 'expo-notifications';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from './LocalStorage';
 
 export const PermissionsService = {
   requestAllPermissions: async () => {

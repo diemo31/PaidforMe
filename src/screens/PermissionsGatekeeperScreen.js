@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Camera } from 'expo-camera';
 import * as Contacts from 'expo-contacts';
 import * as Notifications from 'expo-notifications';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 
 const PERMISSIONS_CONFIG = [
   { key: 'camera', label: 'Cámara', icon: 'camera-outline' },

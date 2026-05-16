@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet, FlatList, Modal,
-  Dimensions, ActivityIndicator, Alert, ScrollView,
+  Dimensions, ActivityIndicator, Alert, ScrollView, Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { useGlobalContext } from '../context/GlobalContext';
 import { getInstalledWallets } from '../utils/walletDetector';
 import { exchangeRateService } from '../services/exchangeRateService';
 import { normalizePhone } from '../utils/phoneUtils';
+
 
 const { width } = Dimensions.get('window');
 const FEE_RATE = 0.05;
@@ -37,11 +38,12 @@ export default function ParentScreen({ route }) {
   const isPremium = userProfile?.membershipType === 'premium';
   const baseAmt = selectedRequest?.amount || 0;
   const isPremiumQR = selectedRequest?.premiumQR === true;
+  const isTransferReq = selectedRequest?.type === 'transfer_request';
   const fee5 = baseAmt * FEE_RATE;
   const discount25 = fee5 * PREMIUM_DISCOUNT;
   const baseFee = isPremium || isTxPremium ? fee5 - discount25 : fee5;
   const calculatedFee = isPremiumQR ? 0 : (isRedeemed ? SYMBOLIC_FEE : baseFee);
-  const finalTotal = isPremiumQR ? baseAmt : baseAmt + calculatedFee;
+  const finalTotal = isPremiumQR ? baseAmt : (isTransferReq ? baseAmt : baseAmt + calculatedFee);
 
   useEffect(() => {
     const handleDeepLink = async ({ url }) => {
@@ -167,7 +169,7 @@ export default function ParentScreen({ route }) {
   const renderRequest = ({ item }) => {
     const dbEntry = Object.values(usersDb).find(u => normalizePhone(u.phoneNumber) === normalizePhone(item.toPhone || item.targetPhone));
     const requesterName = dbEntry?.alias || dbEntry?.name || item.from || item.commerceName || 'Usuario';
-    const itemTotal = (item.amount || 0) + (item.amount || 0) * FEE_RATE;
+    const itemTotal = item.type === 'transfer_request' ? (item.amount || 0) : (item.amount || 0) + (item.amount || 0) * FEE_RATE;
     return (
       <TouchableOpacity style={styles.requestCard} onPress={() => openDetail(item)} activeOpacity={0.7}>
         <View style={styles.requestHeader}>
@@ -240,50 +242,70 @@ export default function ParentScreen({ route }) {
             {selectedRequest && (
               <>
                 <Text style={styles.detailCommerce}>{selectedRequest.commerceName || 'Comercio'}</Text>
-                <Text style={styles.detailLabel}>CBU/CVU: {selectedRequest.cbuCvu || '—'}</Text>
+                {selectedRequest.cbuCvu ? (
+                  <Text style={styles.detailLabel}>Destino: {selectedRequest.cbuCvu}</Text>
+                ) : (
+                  <Text style={[styles.detailLabel, { color: '#94a3b8' }]}>Destino: Sin datos de pago</Text>
+                )}
 
                 <View style={styles.breakdownCard}>
-                  <View style={styles.breakdownRow}>
-                    <Text style={styles.breakdownLabel}>Monto base</Text>
-                    <Text style={styles.breakdownValue}>${baseAmt.toFixed(2)}</Text>
-                  </View>
+                  {isTransferReq ? (
+                    <>
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownLabel}>Monto solicitado</Text>
+                        <Text style={styles.breakdownValue}>${baseAmt.toFixed(2)}</Text>
+                      </View>
+                      <View style={styles.breakdownDivider} />
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownTotalLabel}>Total a pagar</Text>
+                        <Text style={styles.breakdownTotalValue}>${baseAmt.toFixed(2)}</Text>
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownLabel}>Monto base</Text>
+                        <Text style={styles.breakdownValue}>${baseAmt.toFixed(2)}</Text>
+                      </View>
 
-                  <View style={styles.breakdownRow}>
-                    <Text style={styles.breakdownLabel}>Comisión ({FEE_RATE * 100}%)</Text>
-                    <Text style={styles.breakdownValue}>${fee5.toFixed(2)}</Text>
-                  </View>
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownLabel}>Comisión ({FEE_RATE * 100}%)</Text>
+                        <Text style={styles.breakdownValue}>${fee5.toFixed(2)}</Text>
+                      </View>
 
-                  <View style={styles.breakdownRow}>
-                    <Text style={[
-                      styles.breakdownLabel,
-                      { color: isPremium || isTxPremium ? '#10b981' : '#94a3b8' },
-                    ]}>
-                      50% descuento Premium
-                    </Text>
-                    <Text style={[
-                      styles.breakdownValue,
-                      { color: isPremium || isTxPremium ? '#10b981' : '#94a3b8' },
-                    ]}>
-                      {isPremium || isTxPremium ? `-$${discount25.toFixed(2)}` : '—'}
-                    </Text>
-                  </View>
+                      <View style={styles.breakdownRow}>
+                        <Text style={[
+                          styles.breakdownLabel,
+                          { color: isPremium || isTxPremium ? '#10b981' : '#94a3b8' },
+                        ]}>
+                          50% descuento Premium
+                        </Text>
+                        <Text style={[
+                          styles.breakdownValue,
+                          { color: isPremium || isTxPremium ? '#10b981' : '#94a3b8' },
+                        ]}>
+                          {isPremium || isTxPremium ? `-$${discount25.toFixed(2)}` : '—'}
+                        </Text>
+                      </View>
 
-                  {isRedeemed && (
-                    <View style={styles.breakdownRow}>
-                      <Text style={[styles.breakdownLabel, { color: '#f59e0b' }]}>Puntos canjeados</Text>
-                      <Text style={[styles.breakdownValue, { color: '#f59e0b' }]}>$0.01</Text>
-                    </View>
+                      {isRedeemed && (
+                        <View style={styles.breakdownRow}>
+                          <Text style={[styles.breakdownLabel, { color: '#f59e0b' }]}>Puntos canjeados</Text>
+                          <Text style={[styles.breakdownValue, { color: '#f59e0b' }]}>$0.01</Text>
+                        </View>
+                      )}
+
+                      <View style={styles.breakdownDivider} />
+
+                      <View style={styles.breakdownRow}>
+                        <Text style={styles.breakdownTotalLabel}>Total a pagar</Text>
+                        <Text style={styles.breakdownTotalValue}>${finalTotal.toFixed(2)}</Text>
+                      </View>
+                    </>
                   )}
-
-                  <View style={styles.breakdownDivider} />
-
-                  <View style={styles.breakdownRow}>
-                    <Text style={styles.breakdownTotalLabel}>Total a pagar</Text>
-                    <Text style={styles.breakdownTotalValue}>${finalTotal.toFixed(2)}</Text>
-                  </View>
                 </View>
 
-                {!isPremium && !isTxPremium && (
+                {!isTransferReq && !isPremium && !isTxPremium && (
                   <TouchableOpacity style={styles.premiumTeaser} onPress={handlePremiumOffer}>
                     <View style={styles.premiumTeaserContent}>
                       <Ionicons name="star" size={18} color="#f59e0b" />
@@ -296,7 +318,7 @@ export default function ParentScreen({ route }) {
                   </TouchableOpacity>
                 )}
 
-                {(isPremium || isTxPremium) && (
+                {!isTransferReq && (isPremium || isTxPremium) && (
                   <View style={styles.premiumActiveBanner}>
                     <Ionicons name="star" size={16} color="#fff" />
                     <Text style={styles.premiumActiveText}>Descuento Premium activo</Text>
@@ -313,20 +335,22 @@ export default function ParentScreen({ route }) {
                   <Text style={styles.rejectText}>Rechazar</Text>
                 </TouchableOpacity>
 
-                <View style={styles.extraActions}>
-                  {!isPremium && !isTxPremium && (
-                    <TouchableOpacity style={styles.extraButton} onPress={handlePremiumOffer}>
-                      <Ionicons name="star-outline" size={18} color="#f59e0b" />
-                      <Text style={styles.extraButtonText}>Premium</Text>
-                    </TouchableOpacity>
-                  )}
-                  {!isRedeemed && (
-                    <TouchableOpacity style={styles.extraButton} onPress={openPointsRedeem}>
-                      <Ionicons name="gift-outline" size={18} color="#f59e0b" />
-                      <Text style={styles.extraButtonText}>Canjear Puntos</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
+                {!isTransferReq && (
+                  <View style={styles.extraActions}>
+                    {!isPremium && !isTxPremium && (
+                      <TouchableOpacity style={styles.extraButton} onPress={handlePremiumOffer}>
+                        <Ionicons name="star-outline" size={18} color="#f59e0b" />
+                        <Text style={styles.extraButtonText}>Premium</Text>
+                      </TouchableOpacity>
+                    )}
+                    {!isRedeemed && (
+                      <TouchableOpacity style={styles.extraButton} onPress={openPointsRedeem}>
+                        <Ionicons name="gift-outline" size={18} color="#f59e0b" />
+                        <Text style={styles.extraButtonText}>Canjear Puntos</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
               </>
             )}
           </ScrollView>
@@ -362,8 +386,12 @@ export default function ParentScreen({ route }) {
                     style={styles.walletItem}
                     onPress={() => handleWalletSelect(wallet)}
                   >
-                    <View style={styles.walletIconContainer}>
-                      <Ionicons name="phone-portrait-outline" size={24} color="#1e3a8a" />
+                    <View style={[styles.walletIconContainer, wallet.realIcon && { backgroundColor: 'transparent' }]}>
+                      {wallet.realIcon ? (
+                        <Image source={{ uri: wallet.realIcon }} style={styles.realAppIcon} resizeMode="cover" />
+                      ) : (
+                        <Ionicons name="phone-portrait-outline" size={24} color="#1e3a8a" />
+                      )}
                     </View>
                     <Text style={styles.walletName}>{wallet.name}</Text>
                   </TouchableOpacity>
@@ -593,12 +621,14 @@ const styles = StyleSheet.create({
   },
   walletGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', paddingVertical: 8 },
   walletItem: {
-    width: (width - 72) / 3, alignItems: 'center', paddingVertical: 16,
-    backgroundColor: '#f8fafc', borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0',
+    width: (width - 72) / 3, alignItems: 'center', paddingVertical: 8,
   },
   walletIconContainer: {
-    width: 48, height: 48, borderRadius: 24, backgroundColor: '#e0e7ff',
-    justifyContent: 'center', alignItems: 'center', marginBottom: 8,
+    width: 48, height: 48, borderRadius: 8,
+    justifyContent: 'center', alignItems: 'center', marginBottom: 6, overflow: 'hidden',
+  },
+  realAppIcon: {
+    width: 48, height: 48, borderRadius: 8,
   },
   walletName: { fontSize: 11, fontWeight: '700', color: '#334155', textAlign: 'center' },
   noWallets: { width: '100%', alignItems: 'center', paddingVertical: 40 },

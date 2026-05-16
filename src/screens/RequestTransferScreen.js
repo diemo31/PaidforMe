@@ -10,6 +10,7 @@ import { useGlobalContext } from '../context/GlobalContext';
 
 const { width } = Dimensions.get('window');
 const FEE_RATE = 0.05;
+const PREMIUM_DISCOUNT = 0.5;
 
 const CONCEPTOS = [
   'Alquileres', 'Aporte de Capital', 'Bienes Reg. Habit.', 'Bienes Reg. no Hab.',
@@ -29,13 +30,17 @@ export default function RequestTransferScreen({ navigation }) {
   const [selectedConcept, setSelectedConcept] = useState('');
   const [showConceptPicker, setShowConceptPicker] = useState(false);
 
+  const isPremium = userProfile?.membershipType === 'premium';
+
   const amount = useMemo(() => {
     const cleaned = amountStr.replace(/[^0-9.,]/g, '').replace(',', '.');
     const parsed = parseFloat(cleaned);
     return isNaN(parsed) || parsed < 0 ? 0 : Math.round(parsed * 100) / 100;
   }, [amountStr]);
 
-  const fee = useMemo(() => Math.round(amount * FEE_RATE * 100) / 100, [amount]);
+  const fee5 = useMemo(() => Math.round(amount * FEE_RATE * 100) / 100, [amount]);
+  const discount25 = useMemo(() => Math.round(fee5 * PREMIUM_DISCOUNT * 100) / 100, [fee5]);
+  const fee = useMemo(() => isPremium ? Math.round((fee5 - discount25) * 100) / 100 : fee5, [amount, isPremium, fee5, discount25]);
   const netAmount = useMemo(() => Math.round((amount - fee) * 100) / 100, [amount, fee]);
 
   const canGoToContact = amount > 0 && selectedAccount && selectedConcept;
@@ -183,11 +188,17 @@ export default function RequestTransferScreen({ navigation }) {
                   <Text style={styles.breakdownValue}>{formatAmount(amount)}</Text>
                 </View>
                 <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel}>Comisión (5%) a tu cargo</Text>
+                  <Text style={styles.breakdownLabel}>Comisión ({(isPremium ? 2.5 : 5).toFixed(1)}%)</Text>
                   <Text style={[styles.breakdownValue, { color: '#ef4444' }]}>- {formatAmount(fee)}</Text>
                 </View>
+                {isPremium && (
+                  <View style={styles.breakdownRow}>
+                    <Text style={[styles.breakdownLabel, { color: '#10b981' }]}>50% descuento Premium</Text>
+                    <Text style={[styles.breakdownValue, { color: '#10b981' }]}>- {formatAmount(discount25)}</Text>
+                  </View>
+                )}
                 <View style={[styles.breakdownRow, styles.breakdownTotal]}>
-                  <Text style={styles.breakdownLabelTotal}>Neto a recibir</Text>
+                  <Text style={styles.breakdownLabelTotal}>Total a recibir</Text>
                   <Text style={styles.breakdownValueTotal}>{formatAmount(netAmount)}</Text>
                 </View>
               </View>
@@ -265,12 +276,21 @@ export default function RequestTransferScreen({ navigation }) {
               </View>
               <View style={styles.divider} />
               <View style={styles.confirmRow}>
-                <Text style={styles.confirmLabel}>Comisión (a tu cargo)</Text>
+                <Text style={styles.confirmLabel}>Comisión ({(isPremium ? 2.5 : 5).toFixed(1)}%)</Text>
                 <Text style={[styles.confirmValue, { color: '#ef4444' }]}>- {formatAmount(fee)}</Text>
               </View>
+              {isPremium && (
+                <>
+                  <View style={styles.divider} />
+                  <View style={styles.confirmRow}>
+                    <Text style={[styles.confirmLabel, { color: '#10b981' }]}>50% descuento Premium</Text>
+                    <Text style={[styles.confirmValue, { color: '#10b981' }]}>- {formatAmount(discount25)}</Text>
+                  </View>
+                </>
+              )}
               <View style={styles.divider} />
               <View style={styles.confirmRow}>
-                <Text style={styles.confirmLabelTotal}>Neto a recibir</Text>
+                <Text style={styles.confirmLabelTotal}>Total a recibir</Text>
                 <Text style={styles.confirmValueTotal}>{formatAmount(netAmount)}</Text>
               </View>
             </View>

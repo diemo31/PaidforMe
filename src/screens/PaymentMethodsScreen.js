@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { useGlobalContext } from '../context/GlobalContext';
 
 const { width } = Dimensions.get('window');

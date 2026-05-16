@@ -15,11 +15,6 @@
   <queries>
     <intent>
       <action android:name="android.intent.action.VIEW"/>
-      <category android:name="android.intent.category.BROWSABLE"/>
-      <data android:scheme="https"/>
-    </intent>
-    <intent>
-      <action android:name="android.intent.action.VIEW"/>
       <data android:scheme="mpago"/>
     </intent>
     <intent>
@@ -40,6 +35,10 @@
     </intent>
     <intent>
       <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="personalpay"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
       <data android:scheme="lemoncash"/>
     </intent>
     <intent>
@@ -50,18 +49,116 @@
       <action android:name="android.intent.action.VIEW"/>
       <data android:scheme="galicia"/>
     </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="bbva"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="macro"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="icbc"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="hsbc"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="patagonia"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="belo"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="bapro"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="ciudad"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="citi"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="supervielle"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="comafi"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="naranjax"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="prex"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="astropay"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="reba"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="cocos"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="ripio"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="fiwind"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="dolarapp"/>
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW"/>
+      <data android:scheme="binance"/>
+    </intent>
     <package android:name="com.mercadopago.wallet"/>
     <package android:name="com.playdigital.modo"/>
-    <package android:name="ar.gov.gba.cuentadni"/>
-    <package android:name="ar.com.bna.bnaplus"/>
-    <package android:name="com.uala"/>
-    <package android:name="com.lemon.wallet"/>
+    <package android:name="ar.com.santander.rio.mbanking"/>
+    <package android:name="com.banconacion.bnamas"/>
+    <package android:name="ar.com.bancar.uala"/>
+    <package android:name="ar.com.personalpay"/>
+    <package android:name="ar.com.bancoprovincia.CuentaDNI"/>
+    <package android:name="ar.bapro"/>
     <package android:name="com.brubank"/>
-    <package android:name="app.belo.cash"/>
-    <package android:name="com.santander.app"/>
-    <package android:name="com.galicia.app"/>
-    <package android:name="com.bbva.app"/>
-    <package android:name="com.macro.app"/>
+    <package android:name="com.applemoncash"/>
+    <package android:name="com.bbva.nxt_argentina"/>
+    <package android:name="com.mosync.app_Banco_Galicia"/>
+    <package android:name="ar.com.hsbc.hsbcargentina"/>
+    <package android:name="ar.com.bcopatagonia.android"/>
+    <package android:name="com.icbc.mobile.abroadARG"/>
+    <package android:name="ar.macro"/>
+    <package android:name="ar.com.redlink.custom"/>
+    <package android:name="com.supervielle"/>
+    <package android:name="ar.com.comafi.app.hbi.prod"/>
+    <package android:name="com.tarjetanaranja.ncuenta"/>
+    <package android:name="air.PrexArgentina"/>
+    <package android:name="com.astropaycard.android"/>
+    <package android:name="com.rebanking"/>
+    <package android:name="capital.cocos.app.twa"/>
+    <package android:name="com.ripio.android"/>
+    <package android:name="com.fiwind.app"/>
+    <package android:name="com.dolarapp"/>
+    <package android:name="com.belo.android"/>
+    <package android:name="com.citi.citimobile"/>
+    <package android:name="com.binance.dev"/>
   </queries>
   <application android:name=".MainApplication" android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:allowBackup="true" android:theme="@style/AppTheme" android:supportsRtl="true" android:enableOnBackInvokedCallback="false" android:fullBackupContent="@xml/secure_store_backup_rules" android:dataExtractionRules="@xml/secure_store_data_extraction_rules">
     <meta-data android:name="expo.modules.updates.ENABLED" android:value="false"/>

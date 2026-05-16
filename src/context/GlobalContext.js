@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { normalizePhone } from '../utils/phoneUtils';
 import { notificationService } from '../services/notificationService';
 import { logger } from '../utils/logger';

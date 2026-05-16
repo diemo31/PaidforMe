@@ -98,7 +98,7 @@ export default function App() {
     if (navigationRef.isReady()) {
       AsyncStorage.removeItem('@user_profile');
       setSessionExpired(true);
-      navigationRef.reset({ index: 0, routes: [{ name: 'Login' }] });
+      navigationRef.reset({ index: 0, routes: [{ name: 'Register', params: { isLoginMode: true } }] });
     }
   }, []);
 

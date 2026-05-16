@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGlobalContext } from '../context/GlobalContext';
 import { normalizePhone } from '../utils/phoneUtils';
@@ -531,56 +531,43 @@ export default function DashboardScreen({ route, navigation }) {
                 </>
               ) : (
                 <>
-                  <TouchableOpacity style={[styles.button, styles.payBtn, { paddingVertical: 15 }]} onPress={() => navigation.navigate('Parent')}>
-                    <View style={styles.btnContent}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                        <Ionicons name="cash-outline" size={30} color="#bfdbfe" style={{ marginRight: 15 }} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.buttonText, { fontSize: 18 }]}>Pagar Solicitudes</Text>
-                          <Text style={styles.subText}>Abonar tickets pedidos por otros.</Text>
-                        </View>
+                  <View style={styles.actionGrid}>
+                    <TouchableOpacity style={styles.actionGridItem} onPress={() => navigation.navigate('Parent')}>
+                      <View style={styles.actionIconCircle}>
+                        <LinearGradient colors={['#ffffff', '#f0f4ff']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.actionGloss} />
+                        <Ionicons name="cash-outline" size={36} color="#1e3a8a" />
+                        {pendingCount > 0 && (
+                          <View style={styles.gridBadge}><Text style={styles.gridBadgeText}>{pendingCount}</Text></View>
+                        )}
                       </View>
-                      {pendingCount > 0 && (
-                        <View style={styles.badge}><Text style={styles.badgeText}>{pendingCount}</Text></View>
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={[styles.button, styles.transferBtn, { paddingVertical: 15, marginTop: 10 }]} onPress={() => navigation.navigate('Transfer')}>
-                    <View style={styles.btnContent}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                        <Ionicons name="card-outline" size={30} color="#d1d5db" style={{ marginRight: 15 }} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.buttonText, { fontSize: 18 }]}>Transferir con TC</Text>
-                          <Text style={styles.subText}>Enviar dinero con tarjeta de crédito.</Text>
-                        </View>
+                      <Text style={styles.actionGridTitle}>Pagar{'\n'}Solicitudes</Text>
+                      <Text style={styles.actionGridDesc}>Abonar tickets</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.actionGridItem} onPress={() => navigation.navigate('Transfer')}>
+                      <View style={styles.actionIconCircle}>
+                        <LinearGradient colors={['#ffffff', '#f0fdf4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.actionGloss} />
+                        <Ionicons name="card-outline" size={36} color="#0f766e" />
                       </View>
-                      <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.5)" />
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={[styles.button, styles.qrGenBtn, { paddingVertical: 15, marginTop: 10 }]} onPress={() => navigation.navigate('GenerateQR')}>
-                    <View style={styles.btnContent}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                        <Ionicons name="qr-code-outline" size={30} color="#bfdbfe" style={{ marginRight: 15 }} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.buttonText, { fontSize: 18 }]}>Generar QR</Text>
-                          <Text style={styles.subText}>Cobrá mostrando un código QR.</Text>
-                        </View>
+                      <Text style={styles.actionGridTitle}>Transferir{'\n'}con TC</Text>
+                      <Text style={styles.actionGridDesc}>TC a CBU</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.actionGridItem} onPress={() => navigation.navigate('GenerateQR')}>
+                      <View style={styles.actionIconCircle}>
+                        <LinearGradient colors={['#ffffff', '#eff6ff']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.actionGloss} />
+                        <Ionicons name="qr-code-outline" size={36} color="#1e40af" />
                       </View>
-                      <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.5)" />
-                    </View>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={[styles.button, styles.requestBtn, { paddingVertical: 15, marginTop: 10 }]} onPress={() => navigation.navigate('RequestTransfer')}>
-                    <View style={styles.btnContent}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                        <Ionicons name="arrow-back-outline" size={30} color="#fde68a" style={{ marginRight: 15, transform: [{ rotate: '180deg' }] }} />
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.buttonText, { fontSize: 18 }]}>Pedir Transferencia</Text>
-                          <Text style={styles.subText}>Solicitá dinero a un contacto.</Text>
-                        </View>
+                      <Text style={styles.actionGridTitle}>Generar{'\n'}QR</Text>
+                      <Text style={styles.actionGridDesc}>Cobro QR</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.actionGridItem} onPress={() => navigation.navigate('RequestTransfer')}>
+                      <View style={styles.actionIconCircle}>
+                        <LinearGradient colors={['#ffffff', '#fff7ed']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.actionGloss} />
+                        <Ionicons name="arrow-back-outline" size={36} color="#92400e" style={{ transform: [{ rotate: '180deg' }] }} />
                       </View>
-                      <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.5)" />
-                    </View>
-                  </TouchableOpacity>
+                      <Text style={styles.actionGridTitle}>Pedir{'\n'}Transferencia</Text>
+                      <Text style={styles.actionGridDesc}>Solicitar dinero</Text>
+                    </TouchableOpacity>
+                  </View>
                   <View style={{ marginTop: 15, width: '100%' }}>
                     <Text style={[styles.sectionTitle, { textAlign: 'left', fontSize: 13, marginBottom: 6 }]}>Beneficios Exclusivos</Text>
                     <View style={{ height: 1, backgroundColor: '#cbd5e1', marginBottom: 6, width: '100%' }} />
@@ -679,7 +666,7 @@ export default function DashboardScreen({ route, navigation }) {
               <View style={styles.notificationHeader}>
                 <Text style={styles.notificationTitle}>Notificaciones</Text>
                 <TouchableOpacity onPress={() => setShowNotificationModal(false)}>
-                  <Ionicons name="close-circle" size={28} color="#64748b" />
+                  <Ionicons name="close-circle" size={36} color="#64748b" />
                 </TouchableOpacity>
               </View>
               <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
@@ -842,6 +829,14 @@ const styles = StyleSheet.create({
   smallButton: { flex: 0.48, height: '100%', paddingHorizontal: 15, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 4 },
   historyBtn: { backgroundColor: 'white', borderWidth: 1, borderColor: '#e2e8f0' },
   historyBtnText: { color: '#1e293b', fontWeight: '800', fontSize: 13 },
+  actionGrid: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 10 },
+  actionGridItem: { alignItems: 'center', width: '23%' },
+  actionIconCircle: { width: 58, height: 58, borderRadius: 18, justifyContent: 'center', alignItems: 'center', elevation: 6, shadowColor: '#1e3a8a', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.15, shadowRadius: 8, borderWidth: 1, borderColor: '#e2e8f0' },
+  actionGloss: { ...StyleSheet.absoluteFillObject, borderRadius: 18 },
+  actionGridTitle: { fontSize: 11, fontWeight: '700', color: '#1e293b', textAlign: 'center', marginTop: 7, lineHeight: 14, letterSpacing: 0.2 },
+  actionGridDesc: { fontSize: 9, color: '#94a3b8', textAlign: 'center', marginTop: 2, letterSpacing: 0.3 },
+  gridBadge: { position: 'absolute', top: -5, right: -5, backgroundColor: '#ef4444', borderRadius: 9, minWidth: 18, height: 18, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: 'white' },
+  gridBadgeText: { color: 'white', fontSize: 9, fontWeight: '900' },
   pointsBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%', backgroundColor: '#7c2d12', paddingVertical: 8, paddingHorizontal: 15, borderRadius: 8, marginBottom: 5, elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.5, shadowRadius: 8 },
   pointsLabel: { fontSize: 12, color: 'rgba(255,255,255,0.8)', fontWeight: '400' },
   pointsBranding: { fontSize: 12, color: 'white', fontWeight: '800' },

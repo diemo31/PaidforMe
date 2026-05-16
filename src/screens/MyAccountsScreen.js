@@ -12,7 +12,7 @@ import { formatCuitInput, computeCuitCheckDigit } from '../utils/cuitValidator';
 
 const { width } = Dimensions.get('window');
 
-export default function MyAccountsScreen({ navigation }) {
+export default function MyAccountsScreen({ route, navigation }) {
   const { accounts, addAccount, updateAccount, removeAccount } = useMyAccounts();
   const { userProfile } = useGlobalContext();
   const [mode, setMode] = useState('list');
@@ -192,7 +192,7 @@ export default function MyAccountsScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => { if (route.params?.fromDrawer) { navigation.navigate('Dashboard', { openDrawer: true }); } else { navigation.goBack(); } }} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color="#1e3a8a" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Mis Cuentas</Text>

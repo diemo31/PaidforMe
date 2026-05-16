@@ -1,29 +1,47 @@
 const { withAndroidManifest } = require('@expo/config-plugins');
 
 const KNOWN_PACKAGES = [
-  { name: 'Mercado Pago', pkg: 'com.mercadolibre.pagos' },
+  { name: 'Mercado Pago', pkg: 'com.mercadopago.wallet' },
   { name: 'Modo', pkg: 'com.playdigital.modo' },
-  { name: 'Santander', pkg: 'com.santander.app.ar' },
-  { name: 'BNA+', pkg: 'ar.com.bna.pos.android' },
-  { name: 'Ualá', pkg: 'com.uala.uala' },
-  { name: 'Personal Pay', pkg: 'com.personalpay.app' },
-  { name: 'Cuenta DNI', pkg: 'com.bancoprovincia.cuentadni' },
-  { name: 'Brubank', pkg: 'com.brubank.app' },
-  { name: 'Lemon Cash', pkg: 'com.lemon.cash' },
-  { name: 'BBVA', pkg: 'com.bbva.bbvacontigo' },
-  { name: 'Galicia', pkg: 'com.galicia.bancogalicia' },
-  { name: 'HSBC', pkg: 'ar.com.hsbc.hsbccontigo' },
-  { name: 'Patagonia', pkg: 'com.bancopatagonia.app' },
-  { name: 'ICBC', pkg: 'com.icbc.icbcarg' },
-  { name: 'Macro', pkg: 'ar.com.benicio.franquicia' },
-  { name: 'Belo', pkg: 'com.belo.app' },
-  { name: 'WhatsApp', pkg: 'com.whatsapp' },
+  { name: 'Santander', pkg: 'ar.com.santander.rio.mbanking' },
+  { name: 'BNA+', pkg: 'com.banconacion.bnamas' },
+  { name: 'Ualá', pkg: 'ar.com.bancar.uala' },
+  { name: 'Personal Pay', pkg: 'ar.com.personalpay' },
+  { name: 'Cuenta DNI', pkg: 'ar.com.bancoprovincia.CuentaDNI' },
+  { name: 'BIP Mobile', pkg: 'ar.bapro' },
+  { name: 'Brubank', pkg: 'com.brubank' },
+  { name: 'Lemon Cash', pkg: 'com.applemoncash' },
+  { name: 'BBVA', pkg: 'com.bbva.nxt_argentina' },
+  { name: 'Galicia', pkg: 'com.mosync.app_Banco_Galicia' },
+  { name: 'HSBC', pkg: 'ar.com.hsbc.hsbcargentina' },
+  { name: 'Patagonia', pkg: 'ar.com.bcopatagonia.android' },
+  { name: 'ICBC', pkg: 'com.icbc.mobile.abroadARG' },
+  { name: 'Macro', pkg: 'ar.macro' },
+  { name: 'Ciudad', pkg: 'ar.com.redlink.custom' },
+  { name: 'Supervielle', pkg: 'com.supervielle' },
+  { name: 'Comafi', pkg: 'ar.com.comafi.app.hbi.prod' },
+  { name: 'Naranja X', pkg: 'com.tarjetanaranja.ncuenta' },
+  { name: 'Prex', pkg: 'air.PrexArgentina' },
+  { name: 'AstroPay', pkg: 'com.astropaycard.android' },
+  { name: 'Reba', pkg: 'com.rebanking' },
+  { name: 'Cocos', pkg: 'capital.cocos.app.twa' },
+  { name: 'Ripio', pkg: 'com.ripio.android' },
+  { name: 'Fiwind', pkg: 'com.fiwind.app' },
+  { name: 'DolarApp', pkg: 'com.dolarapp' },
+  { name: 'Belo', pkg: 'com.belo.android' },
+  { name: 'Citi', pkg: 'com.citi.citimobile' },
+  { name: 'Binance', pkg: 'com.binance.dev' },
+  { name: 'Carrefour', pkg: 'ar.com.carrefourargentina.app' },
+  { name: 'Tarjeta Carrefour', pkg: 'com.carrefour.bancadeserviciosfinancieroscarrefour' },
 ];
 
 const SCHEMES = [
   'mpago', 'modo', 'cuentadni', 'bnaplus', 'uala',
   'personalpay', 'lemoncash', 'santander', 'galicia', 'bbva',
-  'macro', 'icbc', 'hsbc', 'patagonia', 'belo', 'whatsapp',
+  'macro', 'icbc', 'hsbc', 'patagonia', 'belo', 'bapro',
+  'ciudad', 'citi', 'supervielle', 'comafi', 'naranjax',
+  'prex', 'astropay', 'reba', 'cocos', 'ripio', 'fiwind',
+  'dolarapp', 'binance',
 ];
 
 module.exports = function withAndroidQueries(config) {
@@ -35,7 +53,7 @@ module.exports = function withAndroidQueries(config) {
 
     const queries = androidManifest.manifest.queries[0];
 
-    if (!queries.intent) queries.intent = [];
+    queries.intent = [];
     SCHEMES.forEach(scheme => {
       queries.intent.push({
         action: { $: { 'android:name': 'android.intent.action.VIEW' } },
@@ -43,7 +61,7 @@ module.exports = function withAndroidQueries(config) {
       });
     });
 
-    if (!queries.package) queries.package = [];
+    queries.package = [];
     KNOWN_PACKAGES.forEach(({ pkg }) => {
       queries.package.push({ $: { 'android:name': pkg } });
     });

@@ -25,7 +25,7 @@ const PLAN_MONTHS = 6;
 const TOTAL_USD = MONTHLY_USD * PLAN_MONTHS;
 const SYSTEM_PHONE = '+549999999999';
 
-export default function GenerateQRScreen({ navigation }) {
+export default function GenerateQRScreen({ route, navigation }) {
   const { accounts, loaded } = useMyAccounts();
   const { userProfile, addRequest } = useGlobalContext();
 
@@ -124,7 +124,7 @@ export default function GenerateQRScreen({ navigation }) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
+          <TouchableOpacity onPress={() => { if (route.params?.fromDrawer) { navigation.navigate('Dashboard', { openDrawer: true }); } else { navigation.goBack(); } }} style={styles.headerBtn}>
             <Ionicons name="arrow-back" size={24} color="#1e3a8a" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Generar QR</Text>
@@ -159,7 +159,7 @@ export default function GenerateQRScreen({ navigation }) {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => {
           if (qrData) { setQrData(null); setStep('confirm'); return; }
-          navigation.goBack();
+          if (route.params?.fromDrawer) { navigation.navigate('Dashboard', { openDrawer: true }); } else { navigation.goBack(); }
         }} style={styles.headerBtn}>
           <Ionicons name="arrow-back" size={24} color="#1e3a8a" />
         </TouchableOpacity>

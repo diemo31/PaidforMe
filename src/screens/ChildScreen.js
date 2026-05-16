@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { useGlobalContext } from '../context/GlobalContext';
 import { parseQRCode } from '../utils/qrParser';
 const { width } = Dimensions.get('window');
@@ -34,12 +34,19 @@ export default function ChildScreen({ navigation }) {
     loadInitialData();
   }, []);
 
+  const amountResolved = scannedData?.amount > 0;
+
+  const getBaseAmount = () => {
+    if (amountResolved) return scannedData.amount;
+    return parseFloat(amountStr) || 0;
+  };
+
   const sendToTrustedPayer = (payer) => {
-    if (!amountStr || isNaN(parseFloat(amountStr))) {
-      Alert.alert('Error', 'Por favor ingresa un monto válido.');
+    const baseAmt = getBaseAmount();
+    if (baseAmt <= 0) {
+      Alert.alert('Error', amountResolved ? 'El monto del QR no es válido.' : 'Por favor ingresa un monto válido.');
       return;
     }
-    const baseAmt = parseFloat(amountStr);
     const isPremiumQR = scannedData?.premiumQR === true;
     const fee = isPremiumQR ? 0 : Math.round(baseAmt * FEE_RATE * 100) / 100;
     const total = isPremiumQR ? baseAmt : baseAmt + fee;
@@ -59,25 +66,23 @@ export default function ChildScreen({ navigation }) {
 
   const handleBarCodeScanned = ({ data }) => {
     if (scanned || isProcessing) return;
-    console.log("--- QR RAW DATA ---");
-    console.log(data);
-    console.log("-------------------");
     setScanned(true);
     const parsed = parseQRCode(data);
     setScannedData(parsed);
     if (parsed.amount > 0) {
       setAmountStr(parsed.amount.toString());
     }
+    console.log("[QR] parsed:", parsed.commerceName, "dest:", parsed.cbuCvu, "amount:", parsed.amount, "network:", parsed.network);
   };
 
   const FEE_RATE = 0.05;
 
   const requestPayment = async () => {
-    if (!amountStr || isNaN(parseFloat(amountStr))) {
-      Alert.alert('Error', 'Por favor ingresa un monto válido.');
+    const baseAmt = getBaseAmount();
+    if (baseAmt <= 0) {
+      Alert.alert('Error', amountResolved ? 'El monto del QR no es válido.' : 'Por favor ingresa un monto válido.');
       return;
     }
-    const baseAmt = parseFloat(amountStr);
     const isPremiumQR = scannedData?.premiumQR === true;
     const fee = isPremiumQR ? 0 : Math.round(baseAmt * FEE_RATE * 100) / 100;
     const total = isPremiumQR ? baseAmt : baseAmt + fee;
@@ -173,8 +178,8 @@ export default function ChildScreen({ navigation }) {
               <View style={styles.infoField}>
                 <Ionicons name="card-outline" size={20} color="#1e3a8a" />
                 <View style={styles.fieldTexts}>
-                  <Text style={styles.fieldLabel}>CBU/CVU de Destino</Text>
-                  <Text style={styles.fieldValue}>{scannedData.cbuCvu || 'NO DETECTADO'}</Text>
+                  <Text style={styles.fieldLabel}>Destino</Text>
+                  <Text style={styles.fieldValue} selectable>{scannedData.cbuCvu || 'Sin datos de pago'}</Text>
                 </View>
               </View>
               <View style={styles.infoField}>
@@ -197,14 +202,29 @@ export default function ChildScreen({ navigation }) {
               <View style={[styles.breakdownRow, { alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#cbd5e1', paddingBottom: 5, marginBottom: 10 }]}>
                 <Text style={[styles.breakdownLabel, { fontWeight: 'bold', color: '#1e293b', fontSize: 14 }]}>Monto total de la compra:</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={{ fontSize: 18, fontWeight: '900', color: '#1e3a8a' }}>$</Text>
-                  <TextInput
-                    style={{ fontSize: 18, fontWeight: '900', color: '#1e3a8a', textAlign: 'right', minWidth: 80, marginLeft: 2 }}
-                    value={amountStr ? parseFloat(amountStr).toFixed(2) : '0.00'}
-                    editable={false}
-                  />
+                  <Text style={{ fontSize: 18, fontWeight: '900', color: scannedData.amount > 0 ? '#1e3a8a' : '#94a3b8' }}>$</Text>
+                  {scannedData.amount > 0 ? (
+                    <Text style={{ fontSize: 18, fontWeight: '900', color: '#1e3a8a', marginLeft: 4 }}>
+                      {scannedData.amount.toFixed(2)}
+                    </Text>
+                  ) : (
+                    <TextInput
+                      style={{ fontSize: 18, fontWeight: '900', color: '#1e3a8a', textAlign: 'right', minWidth: 80, marginLeft: 2 }}
+                      value={amountStr}
+                      placeholder="0.00"
+                      keyboardType="decimal-pad"
+                      onChangeText={setAmountStr}
+                    />
+                  )}
                 </View>
               </View>
+              {scannedData.amount <= 0 && (
+                <View style={{ backgroundColor: '#fef3c7', padding: 10, borderRadius: 8, marginBottom: 8 }}>
+                  <Text style={{ fontSize: 12, color: '#92400e', textAlign: 'center' }}>
+                    El monto no se pudo detectar automáticamente. Ingresalo manualmente.
+                  </Text>
+                </View>
+              )}
               {parseFloat(amountStr) > 0 && (
                 <>
                   <View style={[styles.breakdownRow, { justifyContent: 'space-between' }]}>

@@ -3,7 +3,7 @@ let InstalledApps;
 try {
   InstalledApps = require('expo-installed-apps').default;
 } catch (e) {
-  // Native module not available in this build
+  console.warn('[InstalledApps] Native module not available:', e.message);
 }
 
 export const isAppInstalled = async (packageName) => {
@@ -25,4 +25,11 @@ export const getInstalledApps = async () => {
     return InstalledApps.getInstalledApps();
   }
   return [];
+};
+
+export const getAppIcon = async (packageName) => {
+  if (InstalledApps && InstalledApps.getAppIcon) {
+    return InstalledApps.getAppIcon(packageName);
+  }
+  return null;
 };
