@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useGlobalContext } from '../context/GlobalContext';
 import { calculateAge } from '../utils/dateUtils';
@@ -428,7 +428,7 @@ export default function ProfileScreen({ route, navigation }) {
             )}
           </View>
           <Text style={[styles.sectionSubtitle, userProfile?.membershipType === 'premium' && { color: '#94a3b8' }]}>
-            {userProfile?.membershipType === 'minor' ? 'Cuenta con supervisión de un adulto responsable. Sin acceso a funciones Premium.' : userProfile?.membershipType === 'premium' ? 'Disfrutas de un 50% de DESCUENTO permanente en comisiones de servicio.' : 'Tu cuenta actual es gratuita con comisiones del 5%.'}
+            {userProfile?.membershipType === 'minor' ? 'Cuenta con supervisión de un adulto responsable. Sin acceso a funciones Premium.' : userProfile?.membershipType === 'premium' ? 'Disfrutás de todos los beneficios Premium: solicitudes de pago, QR de cobro, y más.' : 'Tu cuenta actual es gratuita. Actualizá a Premium para acceder a todas las funciones.'}
           </Text>
           {userProfile?.membershipType === 'premium' && userProfile?.membershipExpiry && (
             <View style={styles.premiumDataBox}>

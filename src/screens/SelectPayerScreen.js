@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { parsePhoneNumber, isValidPhoneNumber } from 'libphonenumber-js';
 import { useGlobalContext } from '../context/GlobalContext';
 import { normalizePhone } from '../utils/phoneUtils';
@@ -13,7 +13,7 @@ import { normalizePhone } from '../utils/phoneUtils';
 const { width } = Dimensions.get('window');
 
 export default function SelectPayerScreen({ route, navigation }) {
-  const { userProfile, usersDb, addRequest } = useGlobalContext();
+  const { userProfile, usersDb, addRequest, addRequesterPoints } = useGlobalContext();
   const { paymentData } = route.params || {};
   const [recentPayers, setRecentPayers] = useState([]);
   const [manualPhone, setManualPhone] = useState('');
@@ -105,6 +105,7 @@ export default function SelectPayerScreen({ route, navigation }) {
       };
 
       await addRequest(request);
+      await addRequesterPoints(userProfile.phoneNumber);
       await saveRecentPayer(phoneToUse, targetName);
 
       Alert.alert(
@@ -175,21 +176,38 @@ export default function SelectPayerScreen({ route, navigation }) {
 
       <View style={styles.summaryCard}>
         <Text style={styles.summaryTitle}>{paymentData.commerceName || 'Comercio'}</Text>
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryLabel}>Monto a recibir</Text>
-          <Text style={styles.summaryValue}>${(paymentData.netAmount || paymentData.amount || 0).toFixed(2)}</Text>
-        </View>
-        {paymentData.fee ? (
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Comisión</Text>
-            <Text style={styles.summaryFee}>${paymentData.fee.toFixed(2)}</Text>
-          </View>
-        ) : null}
-        <View style={styles.summaryDivider} />
-        <View style={styles.summaryRow}>
-          <Text style={styles.summaryTotalLabel}>Total a cobrar</Text>
-          <Text style={styles.summaryTotalValue}>${(paymentData.amount || 0).toFixed(2)}</Text>
-        </View>
+
+        {paymentData.type === 'transfer_request' ? (
+          <>
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Monto solicitado</Text>
+              <Text style={styles.summaryValue}>${(paymentData.amount || 0).toFixed(2)}</Text>
+            </View>
+            {paymentData.fee ? (
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Comisión</Text>
+                <Text style={styles.summaryFee}>${paymentData.fee.toFixed(2)}</Text>
+              </View>
+            ) : null}
+            <View style={styles.summaryDivider} />
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryTotalLabel}>Total a recibir</Text>
+              <Text style={styles.summaryTotalValue}>${((paymentData.amount || 0) - (paymentData.fee || 0)).toFixed(2)}</Text>
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Monto base</Text>
+              <Text style={styles.summaryValue}>${(paymentData.amount || 0).toFixed(2)}</Text>
+            </View>
+            <View style={styles.summaryDivider} />
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryTotalLabel}>Total a solicitar</Text>
+              <Text style={styles.summaryTotalValue}>${((paymentData.amount || 0) + (paymentData.fee || 0)).toFixed(2)}</Text>
+            </View>
+          </>
+        )}
       </View>
 
       {isMinor ? (

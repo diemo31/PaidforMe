@@ -9,7 +9,7 @@ import { normalizePhone } from '../utils/phoneUtils';
 
 
 export default function PointsWalletScreen({ route, navigation }) {
-  const { userProfile, usersDb, transferPoints, redeemCommissionFree } = useGlobalContext();
+  const { userProfile, usersDb, transferPoints, redeemMonthlyDiscount } = useGlobalContext();
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [showRedeemModal, setShowRedeemModal] = useState(false);
   const [transferAmount, setTransferAmount] = useState('');
@@ -19,7 +19,7 @@ export default function PointsWalletScreen({ route, navigation }) {
 
   const isMinor = userProfile?.membershipType === 'minor';
   const points = userProfile?.points || 0;
-  const hasFreeBenefit = userProfile?.pendingFreeCommission === true;
+  const hasDiscount = userProfile?.pendingDiscount === true;
 
   useEffect(() => {
     const h = userProfile?.pointsHistory || [];
@@ -56,10 +56,10 @@ export default function PointsWalletScreen({ route, navigation }) {
 
   const handleRedeem = async () => {
     setSubmitting(true);
-    const result = await redeemCommissionFree();
+    const result = await redeemMonthlyDiscount();
     setSubmitting(false);
     if (result.success) {
-      Alert.alert('Canje exitoso', '¡Próxima comisión bonificada al 100%!');
+      Alert.alert('Canje exitoso', '¡15% de descuento en tu próxima mensualidad!');
       setShowRedeemModal(false);
     } else {
       Alert.alert('Error', result.msg || 'No se pudo completar el canje.');
@@ -96,17 +96,17 @@ export default function PointsWalletScreen({ route, navigation }) {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-        {hasFreeBenefit && (
+        {hasDiscount && (
           <View style={styles.benefitBanner}>
             <Ionicons name="checkmark-circle" size={20} color="white" />
-            <Text style={styles.benefitBannerText}>Tenés una comisión bonificada al 100%</Text>
+            <Text style={styles.benefitBannerText}>Tenés un 15% de descuento en tu próxima mensualidad</Text>
           </View>
         )}
 
         <View style={styles.scoreCard}>
           <Text style={styles.scoreLabel}>Mis Puntos</Text>
           <Text style={styles.scoreValue}>{points}</Text>
-          <Text style={styles.scoreInfo}>100 puntos = 1 Comisión bonificada al 100%</Text>
+          <Text style={styles.scoreInfo}>100 puntos = 15% descuento en tu próxima mensualidad</Text>
         </View>
 
         <View style={styles.actionsRow}>
@@ -197,7 +197,7 @@ export default function PointsWalletScreen({ route, navigation }) {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Canjear 100 Puntos</Text>
             <Text style={styles.redeemInfo}>
-              Canjeá 100 puntos para bonificar tu próxima comisión al 100%.
+              Canjeá 100 puntos para obtener un 15% de descuento en tu próxima mensualidad.
             </Text>
             <View style={styles.modalActions}>
               <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowRedeemModal(false)}>

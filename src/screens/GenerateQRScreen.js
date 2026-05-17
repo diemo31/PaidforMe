@@ -20,14 +20,9 @@ const CONCEPTOS = [
   'Suscrip. Oblig. Neg.', 'Varios',
 ];
 
-const MONTHLY_USD = 1;
-const PLAN_MONTHS = 6;
-const TOTAL_USD = MONTHLY_USD * PLAN_MONTHS;
-const SYSTEM_PHONE = '+549999999999';
-
-export default function GenerateQRScreen({ navigation }) {
+export default function GenerateQRScreen({ route, navigation }) {
   const { accounts, loaded } = useMyAccounts();
-  const { userProfile, addRequest } = useGlobalContext();
+  const { userProfile } = useGlobalContext();
 
   const [step, setStep] = useState('account');
   const [selectedAccount, setSelectedAccount] = useState(null);
@@ -45,48 +40,8 @@ export default function GenerateQRScreen({ navigation }) {
   const isPremium = userProfile?.membershipType === 'premium';
   const canGoNext = amount > 0;
 
-  const [subscribing, setSubscribing] = useState(false);
-
   const formatAmount = (val) => {
     return '$ ' + val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  };
-
-  const handleSubscribe = async () => {
-    if (userProfile?.membershipType === 'minor') {
-      Alert.alert('No disponible para menores', 'El plan Premium solo está disponible para mayores de 13 años.');
-      return;
-    }
-    setSubscribing(true);
-    try {
-      const request = {
-        id: Date.now().toString() + Math.random().toString(36).substr(2, 6),
-        type: 'premium_subscription',
-        amount: TOTAL_USD,
-        concept: 'Suscripción Premium Paid for Me',
-        status: 'pending',
-        from: userProfile.alias || userProfile.name || userProfile.phoneNumber,
-        fromPhone: userProfile.phoneNumber,
-        toPhone: SYSTEM_PHONE,
-        toName: 'Paid for Me',
-        targetPhone: SYSTEM_PHONE,
-        payerPhone: userProfile.phoneNumber,
-        date: new Date().toLocaleString(),
-        premiumQR: false,
-      };
-      await addRequest(request);
-      Alert.alert(
-        'Solicitud creada',
-        `Se generó una solicitud de pago por USD ${TOTAL_USD} (${PLAN_MONTHS} cuotas de USD ${MONTHLY_USD}) para activar Premium.\n\nPagala desde "Pagar Solicitudes" y al completarse se habilitará el módulo.`,
-        [
-          { text: 'Ir a pagar', onPress: () => navigation.navigate('Parent') },
-          { text: 'Después', style: 'cancel' },
-        ]
-      );
-    } catch (e) {
-      Alert.alert('Error', 'No se pudo crear la solicitud.');
-    } finally {
-      setSubscribing(false);
-    }
   };
 
   const handleGenerateQR = () => {
@@ -124,7 +79,7 @@ export default function GenerateQRScreen({ navigation }) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
+          <TouchableOpacity onPress={() => { if (route.params?.fromDrawer) { navigation.navigate('Dashboard', { openDrawer: true }); } else { navigation.goBack(); } }} style={styles.headerBtn}>
             <Ionicons name="arrow-back" size={24} color="#1e3a8a" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Generar QR</Text>
@@ -136,18 +91,14 @@ export default function GenerateQRScreen({ navigation }) {
           </View>
           <Text style={styles.premiumLockedTitle}>Exclusivo Premium</Text>
           <Text style={styles.premiumLockedDesc}>
-            Generar QR de cobro es un beneficio exclusivo para usuarios Premium.{'\n\n'}
-            Con Premium también obtenés 50% de descuento en comisiones de transferencias.
+            Generar QR de cobro es un beneficio exclusivo para usuarios Premium.
           </Text>
           <TouchableOpacity
             style={styles.premiumSubscribeBtn}
-            onPress={handleSubscribe}
-            disabled={subscribing}
+            onPress={() => navigation.navigate('PremiumInfo')}
           >
             <Ionicons name="star" size={20} color="white" />
-            <Text style={styles.premiumSubscribeBtnText}>
-              {subscribing ? 'Procesando...' : 'Suscribirme ahora'}
-            </Text>
+            <Text style={styles.premiumSubscribeBtnText}>Ver planes</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -159,7 +110,7 @@ export default function GenerateQRScreen({ navigation }) {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => {
           if (qrData) { setQrData(null); setStep('confirm'); return; }
-          navigation.goBack();
+          if (route.params?.fromDrawer) { navigation.navigate('Dashboard', { openDrawer: true }); } else { navigation.goBack(); }
         }} style={styles.headerBtn}>
           <Ionicons name="arrow-back" size={24} color="#1e3a8a" />
         </TouchableOpacity>
@@ -327,7 +278,7 @@ export default function GenerateQRScreen({ navigation }) {
             <View style={styles.infoBox}>
               <Ionicons name="shield-checkmark" size={18} color="#059669" />
               <Text style={styles.infoBoxText}>
-                Beneficio Premium — Sin comisiones. La persona que escanee pagará el monto exacto.
+                Beneficio Premium — La persona que escanee pagará el monto exacto.
               </Text>
             </View>
             <TouchableOpacity style={styles.primaryBtn} onPress={handleGenerateQR}>

@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGlobalContext } from '../context/GlobalContext';
 import { normalizePhone } from '../utils/phoneUtils';

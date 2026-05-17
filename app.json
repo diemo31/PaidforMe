@@ -22,7 +22,9 @@
         "LSApplicationQueriesSchemes": [
           "mpago", "modo", "cuentadni", "bnaplus", "uala", "personalpay",
           "lemoncash", "brubank", "santander", "galicia", "bbva", "macro",
-          "icbc", "hsbc", "patagonia", "belo", "whatsapp"
+          "icbc", "hsbc", "patagonia", "belo", "bapro", "ciudad", "citi",
+          "supervielle", "comafi", "naranjax", "prex", "astropay", "reba",
+          "cocos", "ripio", "fiwind", "dolarapp", "binance"
         ]
       }
     },
@@ -48,6 +50,7 @@
     },
     "plugins": [
       "./plugins/withAndroidQueries",
+      "./plugins/withAppIcons",
       [
         "expo-splash-screen",
         {

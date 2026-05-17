@@ -6,7 +6,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useGlobalContext } from '../context/GlobalContext';
@@ -910,7 +910,7 @@ export default function RegisterScreen({ navigation, route }) {
             <Text style={{ color: '#64748b', lineHeight: 22, marginBottom: 20 }}>
               Al aceptar, confirmas que los datos ingresados son correctos y aceptas las políticas de uso de Paid for Me. 
               Los menores de 13 años requieren supervisión de un adulto responsable. 
-              Las comisiones aplican según el tipo de membresía.
+               El acceso a funciones premium requiere una suscripción.
             </Text>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <TouchableOpacity style={{ flex: 1, backgroundColor: '#ef4444', padding: 14, borderRadius: 12, alignItems: 'center' }} onPress={handleDenyTerms}>

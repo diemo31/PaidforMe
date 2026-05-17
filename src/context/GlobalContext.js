@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '../services/LocalStorage';
 import { normalizePhone } from '../utils/phoneUtils';
 import { notificationService } from '../services/notificationService';
 import { logger } from '../utils/logger';
@@ -14,25 +14,25 @@ function getDemoUsers() {
       birthDate: '10/05/1985', dni: '20123456', password: '1234', age: 40,
       associatedMinors: ['+541122221111'], points: 500,
       pointsHistory: [
-        { id: 'g1', type: 'earn', sign: '+', amount: 200, detail: 'Pago recibido', date: '05/01/2026' },
-        { id: 'g2', type: 'earn', sign: '+', amount: 100, detail: 'Bonificación referido', date: '10/01/2026' },
-        { id: 'g3', type: 'redeem', sign: '-', amount: 50, detail: 'Canje comisión gratis', date: '15/01/2026' },
+        { id: 'g1', type: 'earn', sign: '+', amount: 200, detail: 'Colaboraste con un pago', date: '05/01/2026' },
+        { id: 'g2', type: 'earn', sign: '+', amount: 100, detail: 'Referido unido', date: '10/01/2026' },
+        { id: 'g3', type: 'redeem', sign: '-', amount: 100, detail: 'Canje: 15% desc. mensualidad 2/2026', date: '15/01/2026' },
       ],
-      pendingFreeCommission: true, membershipType: 'premium',
+      pendingDiscount: true, membershipType: 'premium',
     },
     '+541122223333': {
       phoneNumber: '+541122223333', name: 'Lucas Adulto', alias: 'LucasAdulto',
       birthDate: '22/08/1990', dni: '30123456', password: '1234', age: 35, points: 300,
       pointsHistory: [
-        { id: 'l1', type: 'earn', sign: '+', amount: 150, detail: 'Pago recibido', date: '03/01/2026' },
-        { id: 'l2', type: 'earn', sign: '+', amount: 50, detail: 'Pago completado', date: '12/01/2026' },
+        { id: 'l1', type: 'earn', sign: '+', amount: 150, detail: 'Solicitud de pago enviada', date: '03/01/2026' },
+        { id: 'l2', type: 'earn', sign: '+', amount: 50, detail: 'Colaboraste con un pago', date: '12/01/2026' },
       ],
-      pendingFreeCommission: false, membershipType: 'standard',
+      pendingDiscount: false, membershipType: 'standard',
     },
     '+549999999999': {
       phoneNumber: '+549999999999', name: 'Paid for Me', alias: 'PaidforMe',
       birthDate: '01/01/2020', dni: '00000000', password: 'admin', age: 99,
-      membershipType: 'premium', points: 0, pendingFreeCommission: false,
+      membershipType: 'premium', points: 0, pendingDiscount: false,
     },
     '+541122221111': {
       phoneNumber: '+541122221111', name: 'Anita Menor', alias: 'AnitaMenor',
@@ -40,9 +40,9 @@ function getDemoUsers() {
       parentPhone: '+541122222222', points: 200, membershipType: 'minor',
       pointsHistory: [
         { id: 'a1', type: 'earn', sign: '+', amount: 100, detail: 'Regalo de bienvenida', date: '10/01/2026' },
-        { id: 'a2', type: 'earn', sign: '+', amount: 50, detail: 'Pago completado', date: '12/01/2026' },
+        { id: 'a2', type: 'earn', sign: '+', amount: 50, detail: 'Colaboraste con un pago', date: '12/01/2026' },
       ],
-      pendingFreeCommission: false,
+      pendingDiscount: false,
     },
   };
 }
@@ -74,7 +74,7 @@ export const GlobalProvider = ({ children, sessionExpired }) => {
     }
   }, [sessionExpired]);
 
-  const DB_VERSION = '5';
+  const DB_VERSION = '6';
 
   const addSystemNotification = async (phone, title, body) => {
     try {
@@ -111,30 +111,33 @@ export const GlobalProvider = ({ children, sessionExpired }) => {
       if (!refKey || !newKey) return;
       const referrer = updatedDb[refKey];
       const newUser = updatedDb[newKey];
+      const now = new Date().toLocaleString();
 
-      if (referrer.age >= 13) {
-        referrer.pendingFreeCommissions = (referrer.pendingFreeCommissions || 0) + 5;
-        addSystemNotification(refKey, '¡Enhorabuena!', `Tu referido @${newUser.alias || 'Usuario'} se ha unido. Tienes 5 bonificaciones de comisión.`);
-      } else {
-        referrer.points = (referrer.points || 0) + 50;
-        referrer.pointsHistory = [{
-          id: Date.now().toString(), type: 'earn', sign: '+', amount: 50,
-          detail: `Referido unido: @${newUser.alias || 'Usuario'}`, date: new Date().toLocaleString()
-        }, ...(referrer.pointsHistory || [])];
-        addSystemNotification(refKey, '¡Genial!', `Tu amigo @${newUser.alias || 'Usuario'} se unió. ¡Sumaste 50 puntos!`);
-      }
+      // Referrer gets +50 points
+      referrer.points = (referrer.points || 0) + 50;
+      referrer.pointsHistory = [{
+        id: Date.now().toString() + 'REF', type: 'earn', sign: '+', amount: 50,
+        detail: `Referido unido: @${newUser.alias || 'Usuario'}`, date: now
+      }, ...(referrer.pointsHistory || [])];
+      addSystemNotification(refKey, '¡Genial!', `Tu amigo @${newUser.alias || 'Usuario'} se unió. ¡Sumaste 50 puntos!`);
+
+      // Referred gets +50 points
+      newUser.points = (newUser.points || 0) + 50;
+      newUser.pointsHistory = [{
+        id: Date.now().toString() + 'REFN', type: 'earn', sign: '+', amount: 50,
+        detail: 'Regalo de bienvenida (Invitación)', date: now
+      }, ...(newUser.pointsHistory || [])];
 
       if (newUser.age >= 13) {
-        newUser.pendingFreeCommissions = (newUser.pendingFreeCommissions || 0) + 2;
-        addSystemNotification(newKey, '¡Bienvenido!', 'Por unirte vía invitación, tus primeras 2 comisiones son bonificadas.');
+        // Referred (≥13) gets 50% off first premium month, valid 30 days from registration
+        const thirtyDaysFromRegistration = new Date();
+        thirtyDaysFromRegistration.setDate(thirtyDaysFromRegistration.getDate() + 30);
+        newUser.referralDiscountExpiry = thirtyDaysFromRegistration.toISOString();
+        addSystemNotification(newKey, '¡Bienvenido!', 'Por unirte vía invitación, tenés 50% de descuento en tu primer mes Premium. Válido por 30 días.');
       } else {
-        newUser.points = (newUser.points || 0) + 25;
-        newUser.pointsHistory = [{
-          id: Date.now().toString(), type: 'earn', sign: '+', amount: 25,
-          detail: 'Regalo de bienvenida (Invitación)', date: new Date().toLocaleString()
-        }, ...(newUser.pointsHistory || [])];
-        addSystemNotification(newKey, '¡Bienvenido!', 'Por unirte mediante un amigo, te regalamos 25 puntos.');
+        addSystemNotification(newKey, '¡Bienvenido!', 'Por unirte mediante un amigo, te regalamos 50 puntos.');
       }
+
       setUsersDb(updatedDb);
       await AsyncStorage.setItem('@users_db', JSON.stringify(updatedDb));
     } catch (e) {
@@ -238,6 +241,14 @@ export const GlobalProvider = ({ children, sessionExpired }) => {
           }
         });
 
+        // One-time: reset Lucas to standard
+        const lucasNorm = normalizePhone('+541122223333');
+        const lucasKey = Object.keys(newDb).find(k => normalizePhone(k) === lucasNorm);
+        if (lucasKey && newDb[lucasKey]) {
+          newDb[lucasKey] = { ...newDb[lucasKey], membershipType: 'standard' };
+          dbNeedsSave = true;
+        }
+
         if (dbNeedsSave) {
           await AsyncStorage.setItem('@users_db', JSON.stringify(newDb));
         }
@@ -290,40 +301,51 @@ export const GlobalProvider = ({ children, sessionExpired }) => {
     }
   };
 
-  const processLoyaltyPoints = async (payerPhone, requesterPhone) => {
+  const addRequesterPoints = async (requesterPhone) => {
     try {
       const updatedDb = { ...usersDb };
       const now = new Date().toLocaleString();
-
-      if (payerPhone && updatedDb[payerPhone]) {
-        updatedDb[payerPhone].points = (parseInt(updatedDb[payerPhone].points, 10) || 0) + 10;
-        if (!updatedDb[payerPhone].pointsHistory) updatedDb[payerPhone].pointsHistory = [];
-        updatedDb[payerPhone].pointsHistory.unshift({
-          id: Date.now().toString() + 'P', type: 'earn', sign: '+', amount: 10,
-          detail: 'Pago completado', date: now
+      const norm = normalizePhone(requesterPhone);
+      const key = Object.keys(updatedDb).find(k => normalizePhone(k) === norm);
+      if (key) {
+        updatedDb[key].points = (parseInt(updatedDb[key].points, 10) || 0) + 2;
+        if (!updatedDb[key].pointsHistory) updatedDb[key].pointsHistory = [];
+        updatedDb[key].pointsHistory.unshift({
+          id: Date.now().toString() + 'R', type: 'earn', sign: '+', amount: 2,
+          detail: 'Solicitud de pago enviada', date: now
         });
-      }
-      if (requesterPhone && updatedDb[requesterPhone]) {
-        updatedDb[requesterPhone].points = (parseInt(updatedDb[requesterPhone].points, 10) || 0) + 5;
-        if (!updatedDb[requesterPhone].pointsHistory) updatedDb[requesterPhone].pointsHistory = [];
-        updatedDb[requesterPhone].pointsHistory.unshift({
-          id: Date.now().toString() + 'E', type: 'earn', sign: '+', amount: 5,
-          detail: 'Tu pedido fue pagado', date: now
-        });
-      }
-      await AsyncStorage.setItem('@users_db', JSON.stringify(updatedDb));
-      if (userProfile) {
-        const me = normalizePhone(userProfile.phoneNumber);
-        if (me === normalizePhone(payerPhone) || me === normalizePhone(requesterPhone)) {
-          const sessionKey = Object.keys(updatedDb).find(k => normalizePhone(k) === me);
-          if (sessionKey) {
-            setUserProfile(updatedDb[sessionKey]);
-            await AsyncStorage.setItem('@user_profile', JSON.stringify(updatedDb[sessionKey]));
-          }
+        await AsyncStorage.setItem('@users_db', JSON.stringify(updatedDb));
+        if (userProfile && normalizePhone(userProfile.phoneNumber) === norm) {
+          setUserProfile(updatedDb[key]);
+          await AsyncStorage.setItem('@user_profile', JSON.stringify(updatedDb[key]));
         }
       }
     } catch (error) {
-      logger.error('GlobalContext', 'Error sumando puntos de recompensa', error);
+      logger.error('GlobalContext', 'Error sumando puntos al solicitante', error);
+    }
+  };
+
+  const addPayerPoints = async (payerPhone) => {
+    try {
+      const updatedDb = { ...usersDb };
+      const now = new Date().toLocaleString();
+      const norm = normalizePhone(payerPhone);
+      const key = Object.keys(updatedDb).find(k => normalizePhone(k) === norm);
+      if (key) {
+        updatedDb[key].points = (parseInt(updatedDb[key].points, 10) || 0) + 3;
+        if (!updatedDb[key].pointsHistory) updatedDb[key].pointsHistory = [];
+        updatedDb[key].pointsHistory.unshift({
+          id: Date.now().toString() + 'C', type: 'earn', sign: '+', amount: 3,
+          detail: 'Colaboraste con un pago', date: now
+        });
+        await AsyncStorage.setItem('@users_db', JSON.stringify(updatedDb));
+        if (userProfile && normalizePhone(userProfile.phoneNumber) === norm) {
+          setUserProfile(updatedDb[key]);
+          await AsyncStorage.setItem('@user_profile', JSON.stringify(updatedDb[key]));
+        }
+      }
+    } catch (error) {
+      logger.error('GlobalContext', 'Error sumando puntos al pagador', error);
     }
   };
 
@@ -547,19 +569,25 @@ export const GlobalProvider = ({ children, sessionExpired }) => {
     }
   };
 
-  const redeemCommissionFree = async () => {
+  const redeemMonthlyDiscount = async () => {
     try {
       const COST = 100;
       if (!userProfile || (userProfile.points || 0) < COST) {
         return { success: false, msg: 'Saldo de puntos insuficiente.' };
       }
+      if (userProfile.pendingDiscount) {
+        return { success: false, msg: 'Ya tienes un descuento pendiente. Podrás canjear de nuevo una vez utilizado.' };
+      }
+      const now = new Date();
+      const nextMonth = `${now.getMonth() + 2}/${now.getFullYear()}`;
       const updatedProfile = {
         ...userProfile,
         points: userProfile.points - COST,
-        pendingFreeCommission: true,
+        pendingDiscount: true,
+        discountAppliedMonth: nextMonth,
         pointsHistory: [{
           id: Date.now().toString(), type: 'redeem', amount: COST, sign: '-',
-          detail: 'Canje: 100% Bonificación Próx. Comisión',
+          detail: `Canje: 15% desc. mensualidad ${nextMonth}`,
           date: new Date().toLocaleDateString()
         }, ...(userProfile.pointsHistory || [])]
       };
@@ -571,13 +599,13 @@ export const GlobalProvider = ({ children, sessionExpired }) => {
     }
   };
 
-  const consumeFreeCommission = async () => {
+  const consumeMonthlyDiscount = async () => {
     try {
-      if (userProfile && userProfile.pendingFreeCommission) {
-        await updateProfile({ ...userProfile, pendingFreeCommission: false });
+      if (userProfile && userProfile.pendingDiscount) {
+        await updateProfile({ ...userProfile, pendingDiscount: false, discountAppliedMonth: null });
       }
     } catch (error) {
-      logger.error('GlobalContext', 'Error consumiendo bono', error);
+      logger.error('GlobalContext', 'Error consumiendo descuento', error);
     }
   };
 
@@ -602,11 +630,11 @@ export const GlobalProvider = ({ children, sessionExpired }) => {
   return (
     <GlobalContext.Provider value={{
       userProfile, usersDb, updateProfile,
-      processLoyaltyPoints, deductPoints, transferPoints,
+      addRequesterPoints, addPayerPoints, deductPoints, transferPoints,
       globalRequests, addRequest, updateRequestStatus, saveRequests,
       approveTutorRequest, registerNewUser, requestTutorLink,
       getDiditStatus, recordDiditAttempt, unlockDiditWithPayment,
-      redeemCommissionFree, consumeFreeCommission,
+      redeemMonthlyDiscount, consumeMonthlyDiscount,
       processReferral, addSystemNotification, loading,
       changePassword
     }}>
