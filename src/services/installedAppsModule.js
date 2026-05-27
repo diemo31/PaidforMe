@@ -13,9 +13,9 @@ export const isAppInstalled = async (packageName) => {
   return false;
 };
 
-export const launchApp = async (packageName, data) => {
+export const launchApp = async (packageName, data, qrDeepLink) => {
   if (InstalledApps && InstalledApps.launchApp) {
-    return InstalledApps.launchApp(packageName, data);
+    return InstalledApps.launchApp(packageName, data, qrDeepLink);
   }
   return false;
 };

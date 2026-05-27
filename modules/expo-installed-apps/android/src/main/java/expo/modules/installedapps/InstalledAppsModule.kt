@@ -57,23 +57,22 @@ class InstalledAppsModule : Module() {
       }
     }
 
-    Function("launchApp") { packageName: String, qrData: String? ->
+    Function("launchApp") { packageName: String, qrData: String?, qrDeepLink: String? ->
       val context = appContext.reactContext ?: return@Function
       val pm = context.packageManager
 
-      // 1. If qrData exists, try ACTION_SEND (text/plain) targeted at the wallet
-      if (qrData != null) {
+      // 1. Try ACTION_VIEW with the QR deep link URI, targeted at the chosen wallet
+      if (qrDeepLink != null) {
         try {
-          val sendIntent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, qrData)
+          val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+            data = Uri.parse(qrDeepLink)
             setPackage(packageName)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
           }
-          context.startActivity(sendIntent)
+          context.startActivity(viewIntent)
           return@Function
         } catch (_: Exception) {
-          // ACTION_SEND not supported by this package, fall through
+          // deep link not supported
         }
       }
 

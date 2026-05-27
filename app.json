@@ -50,7 +50,7 @@
     },
     "plugins": [
       "./plugins/withAndroidQueries",
-      "./plugins/withAppIcons",
+
       [
         "expo-splash-screen",
         {

@@ -20,6 +20,7 @@ export default function PremiumInfoScreen({ route, navigation }) {
   const [loadingRate, setLoadingRate] = useState(true);
   const [confirmModal, setConfirmModal] = useState(false);
   const [walletModal, setWalletModal] = useState(false);
+  const [paymentModal, setPaymentModal] = useState(false);
   const [installedWallets, setInstalledWallets] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -56,7 +57,6 @@ export default function PremiumInfoScreen({ route, navigation }) {
 
   const handleWalletSelect = async (wallet) => {
     setWalletModal(false);
-    setSubmitting(true);
 
     const amountARS = exchangeRate ? Math.round(TOTAL_USD * exchangeRate.venta) : Math.round(TOTAL_USD * 1200);
     const emvcoString = buildEMVCoQR({
@@ -66,13 +66,19 @@ export default function PremiumInfoScreen({ route, navigation }) {
       reference: `PREMIUM_${userProfile?.phoneNumber || ''}`,
     });
 
+    await openWalletWithQR(wallet, emvcoString);
+    setPaymentModal(true);
+  };
+
+  const confirmarPago = async () => {
+    setSubmitting(true);
     try {
-      const request = {
+      await addRequest({
         id: Date.now().toString() + Math.random().toString(36).substr(2, 6),
         type: 'premium_subscription',
         amount: TOTAL_USD,
         concept: 'Suscripción Premium',
-        status: 'pending',
+        status: 'paid',
         from: userProfile.alias || userProfile.name || userProfile.phoneNumber,
         fromPhone: userProfile.phoneNumber,
         toPhone: '+549999999999',
@@ -80,23 +86,13 @@ export default function PremiumInfoScreen({ route, navigation }) {
         targetPhone: '+549999999999',
         payerPhone: userProfile.phoneNumber,
         date: new Date().toLocaleString(),
-        premiumQR: false,
-      };
-      await addRequest(request);
+      });
       await updateProfile({ membershipType: 'premium' });
+      setPaymentModal(false);
     } catch (e) {
-      Alert.alert('Error', 'No se pudo procesar la solicitud.');
-      setSubmitting(false);
-      return;
+      Alert.alert('Error', 'No se pudo procesar el pago.');
     }
     setSubmitting(false);
-
-    if (wallet) {
-      const result = await openWalletWithQR(wallet, emvcoString);
-      if (!result.success) {
-        Alert.alert('Error', `No se pudo abrir ${wallet.name}. ¿Está instalada?`);
-      }
-    }
   };
 
   const monthlyArs = exchangeRate ? Math.round(MONTHLY_USD * exchangeRate.venta) : null;
@@ -261,6 +257,40 @@ export default function PremiumInfoScreen({ route, navigation }) {
           </View>
         </View>
       </Modal>
+
+      {/* Payment Confirmation Modal */}
+      <Modal visible={paymentModal} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Confirmar pago</Text>
+              <TouchableOpacity onPress={() => setPaymentModal(false)}>
+                <Ionicons name="close" size={24} color="#64748b" />
+              </TouchableOpacity>
+            </View>
+            <Text style={styles.paymentHint}>
+              Confirmá el pago en tu billetera con tu huella o token y volvé a la app.
+            </Text>
+            <TouchableOpacity
+              style={[styles.paidBtn, submitting && styles.disabledBtn]}
+              onPress={confirmarPago}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <ActivityIndicator size="small" color="white" />
+              ) : (
+                <>
+                  <Ionicons name="checkmark-circle-outline" size={22} color="white" />
+                  <Text style={styles.paidBtnText}>Ya transferí</Text>
+                </>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.modalCancelBtn} onPress={() => setPaymentModal(false)}>
+              <Text style={styles.modalCancelText}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -312,4 +342,8 @@ const styles = StyleSheet.create({
   walletName: { fontSize: 11, fontWeight: '700', color: '#334155', textAlign: 'center' },
   noWallets: { width: '100%', alignItems: 'center', paddingVertical: 40 },
   noWalletsText: { fontSize: 14, color: '#94a3b8', marginTop: 12, marginBottom: 16 },
+  paymentHint: { fontSize: 14, color: '#64748b', lineHeight: 20, marginBottom: 20, textAlign: 'center', paddingHorizontal: 8 },
+  paidBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#10b981', paddingVertical: 16, borderRadius: 12, gap: 8, marginBottom: 8 },
+  paidBtnText: { color: 'white', fontSize: 16, fontWeight: '700' },
+  disabledBtn: { opacity: 0.6 },
 });

